@@ -10,3 +10,9 @@ desktop.ini
 
 # File log
 *.log
+
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
