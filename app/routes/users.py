@@ -32,3 +32,13 @@ def register_user():
     db.session.commit()
 
     return jsonify(user_to_dict(user)), 201
+
+
+@users_bp.route("/users/<uuid:user_id>", methods=["GET"])
+def get_user(user_id):
+    user = db.session.get(User, user_id)
+
+    if user is None:
+        return jsonify({"error": "User not found"}), 404
+
+    return jsonify(user_to_dict(user))
