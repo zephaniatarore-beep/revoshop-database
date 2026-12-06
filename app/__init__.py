@@ -20,5 +20,8 @@ def create_app():
 
     from app.routes.products import products_bp
     app.register_blueprint(products_bp)
+    
+    from app.routes.users import users_bp
+    app.register_blueprint(users_bp)
 
     return app
