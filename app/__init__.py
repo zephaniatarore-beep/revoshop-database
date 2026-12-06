@@ -1,6 +1,6 @@
 from flask import Flask
 from config import Config
-from app.extensions import db
+from app.extensions import db, migrate
 
 
 
@@ -9,6 +9,9 @@ def create_app():
     app.config.from_object(Config)
 
     db.init_app(app)
+    migrate.init_app(app, db)
+
+    from app import models #noqa: F401 (so Flask-Migrate can see the models)
 
     # Check the database connection
     with app.app_context():
