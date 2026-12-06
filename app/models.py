@@ -13,3 +13,73 @@ class User(db.Model):
     email = db.Column(db.String(255), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+
+
+class Category(db.Model):
+    __tablename__ = "categories"
+
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = db.Column(db.String(100), unique=True, nullable=False)
+    description = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, server_default=db.func.now())
+
+
+class Product(db.Model):
+    __tablename__ = "products"
+    __table_args__ = (
+        db.CheckConstraint("price >= 0", name="ck_products_price"),
+        db.CheckConstraint("stock >= 0", name="ck_products_stock"),
+    )
+
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    category_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("categories.id", ondelete="RESTRICT"),
+        nullable=False
+    )
+
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    price = db.Column(db.Numeric(12, 2), nullable=False)
+    stock = db.Column(db.Integer, nullable=False, server_default="0")
+    created_at = db.Column(db.DateTime, server_default=db.func.now())
+
+
+class Order(db.Model):
+    __tablename__ = "orders"
+    __table_args__ = (
+        db.CheckConstraint("total >= 0", name="ck_orders_total"),
+    )
+
+    id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    order_code = db.Column(db.String(20), unique=True, nullable=False)
+    user_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False
+    )
+    total = db.Column(db.Numeric(12, 2), nullable=False)
+    status = db.Column(db.String(20), nullable=False, server_default="pending")
+    ordered_at = db.Column(db.DateTime, server_default=db.func.now())
+
+
+order_items = db.Table(
+    "order_items",
+    db.Column("id", UUID(as_uuid=True), primary_key=True, default=uuid.uuid4),
+    db.Column(
+        "order_id",
+        UUID(as_uuid=True),
+        db.ForeignKey("orders.id", ondelete="CASCADE"),
+        nullable=False,
+    ),
+    db.Column(
+        "product_id",
+        UUID(as_uuid=True),
+        db.ForeignKey("products.id", ondelete="RESTRICT"),
+        nullable=False,
+    ),
+    db.Column("quantity", db.Integer, nullable=False),
+    db.Column("price", db.Numeric(12, 2), nullable=False),
+    db.CheckConstraint("quantity > 0", name="ck_order_items_quantity"),
+    db.CheckConstraint("price >= 0", name="ck_order_items_price"),
+)
