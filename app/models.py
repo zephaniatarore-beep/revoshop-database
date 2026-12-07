@@ -62,6 +62,12 @@ class Order(db.Model):
     total = db.Column(db.Numeric(12, 2), nullable=False)
     status = db.Column(db.String(20), nullable=False, server_default="pending")
     ordered_at = db.Column(db.DateTime, server_default=db.func.now())
+    products = db.relationship(
+        "Product",
+        secondary="order_items",
+        backref="orders",
+        viewonly=True,
+    )
 
 
 order_items = db.Table(
