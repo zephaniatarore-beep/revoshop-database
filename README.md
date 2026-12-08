@@ -5,8 +5,6 @@ RevoShop is a one-stop-shopping online store that has a wide-range of categories
 ## Schema Diagram
 ![ERD](screenshots/erd-revoshop.png)
 
-> The ERD above is from Checkpoint 1. In Checkpoint 2, `users.name` was replaced by `username`, and `password_hash` and `role` were added to `users`.
-
 ## Tables
 - **users** - customer accounts (username, email, hashed password, role)
 - **categories** - product category
