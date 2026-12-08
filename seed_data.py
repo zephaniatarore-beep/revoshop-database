@@ -1,3 +1,4 @@
+from werkzeug.security import generate_password_hash
 from app import create_app
 from app.extensions import db
 from app.models import Category, Order, Product, User, order_items
@@ -5,6 +6,17 @@ from app.models import Category, Order, Product, User, order_items
 app = create_app()
 
 with app.app_context():
+    # 0. Users
+    users = [
+        User(username="diandra", email="dee_andra@example.com", password_hash=generate_password_hash("password123")),
+        User(username="wayan", email="bli.wardhika@example.com", password_hash=generate_password_hash("password123")),
+        User(username="mario", email="tumbelakamario@example.com", password_hash=generate_password_hash("password123")),
+        User(username="melky", email="melky.patti@example.com", password_hash=generate_password_hash("password123")),
+        User(username="devina", email="nonadevina@example.com", password_hash=generate_password_hash("password123")),
+    ]
+    db.session.add_all(users)
+    db.session.flush()
+
     # 1. Categories
     fashion = Category(name="Fashion", description="Comfy and stylish outfits for daily activities")
     food = Category(name="Food & Beverages", description="Grab and go for a happy tummy")
