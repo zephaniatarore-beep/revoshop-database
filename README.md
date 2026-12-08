@@ -114,6 +114,18 @@ The password is hashed before it is saved, and it is never returned in the respo
 **GET `/users/<user_id>` (not found)**
 ![GET user not found](screenshots/postman-get-user-not-found.png)
 
+## Migrations
+The database schema is managed with Flask-Migrate. The migration history:
+
+|     Revision   |                                Description                               |
+|----------------|--------------------------------------------------------------------------|
+| `52ad574f1088` | Create initial tables (users, categories, products, orders, order_items) |
+| `6f70b2f0e92b` | Add `role` column to `users` (default `customer`)                        |
+
+The `role` column was added after users already existed. The existing row were not affected, and every user got the default role `customer`:
+
+![role column in pgAdmin](screenshots/pgadmin-users-role-column.png)
+
 ## Design Decision
 - This repository uses UUID as the id for all tables (users, categories, orders, products, order_items) to keep it hard to guess.
 - Stock defaults to 0, so a product added without stock is treated as out of stock instead of falsely available.
