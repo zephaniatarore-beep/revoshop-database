@@ -1,20 +1,49 @@
 # RevoShop Database
 
-RevoShop is a one-stop-shopping online store that has a wide-range of categories to provide the bare necessities of the customers, from food and beverages to personal care. No more confusion in shopping groceries or other things, for RevoShop online store is only one-click away. This repository contains the PostgreSQL database design for RevoShop.
+RevoShop is a one-stop-shopping online store that has a wide-range of categories to provide the bare necessities of the customers, from food and beverages to personal care. No more confusion in shopping groceries or other things, for RevoShop online store is only one-click away. This repository contains the PostgreSQL database design for RevoShop (Checkpoint 1) and the Flask application layer on top of it (Checkpoint 2): SQLAlchemy models for every table, Flask-Migrate migrations, and the first API routes.
 
 ## Schema Diagram
 ![ERD](screenshots/erd-revoshop.png)
 
+> The ERD above is from Checkpoint 1. In Checkpoint 2, `users.name` was replaced by `username`, and `password_hash` and `role` were added to `users`.
+
 ## Tables
-- **users** - customer accounts
+- **users** - customer accounts (username, email, hashed password, role)
 - **categories** - product category
 - **orders** - the order list
 - **products** - the item list
 - **order_items** - the products in each order, with quantity and price at purchase
 
+## Tech Stack
+- Python 3.14
+- Flask, Flask-SQLAlchemy, Flask-Migrate
+- PostgreSQL 19 (driver: psycopg 3)
+- Postman for API testing
+
+## Project Structure
+```
+revoshop-database/
+├── app/
+│   ├── __init__.py       # create_app(): config, database, migrations, routes
+│   ├── extensions.py     # db and migrate objects
+│   ├── models.py         # User, Category, Product, Order, order_items
+│   └── routes/
+│       ├── products.py   # hardcoded product routes
+│       └── users.py      # register and get user routes
+├── migrations/           # Flask-Migrate migration history
+├── screenshots/
+├── config.py             # reads DATABASE_URL from .env
+├── run.py                # starts the app
+├── seed_data.py          # inserts sample data
+├── schema.sql, seed.sql, queries.sql   # Checkpoint 1 (kept for reference)
+└── requirements.txt
+```
+
 ## Prerequisites
-- PostgreSQL ver.19
-- pgAdmin ver.4
+- Python 3.14
+- PostgreSQL 19
+- pgAdmin 4
+- Postman
 
 ## Setup
 1. Clone this repository
@@ -22,10 +51,70 @@ RevoShop is a one-stop-shopping online store that has a wide-range of categories
 
    ![revoshop_db in pgAdmin](screenshots/pgadmin-revoshop-db.png)
 
-3. Open the Query Tool on `revoshop_db`
-4. Run `schema.sql` to create all tables
-5. Run `seed.sql` to insert sample data
-6. Run `queries.sql` to try the sample queries
+3. Create and activate a virtual environment
+   ```
+   python -m venv venv
+   venv\Scripts\Activate.ps1
+   ```
+4. Install the dependencies
+   ```
+   pip install -r requirements.txt
+   ```
+5. Create a `.env` file in the project root
+   ```
+   DATABASE_URL=postgresql://postgres:<your-password>@localhost:5432/revoshop_db
+   ```
+6. Create all tables with the migrations
+   ```
+   flask db upgrade
+   ```
+7. Insert the sample data (run once, on an empty database)
+   ```
+   python seed_data.py
+   ```
+8. Run the app
+   ```
+   python run.py
+   ```
+   The app runs on `http://127.0.0.1:5000`
+9. (Optional) Open the Query Tool on 'revoshop_db' and run 'queries.sql' to try the sample queries
+
+## API Endpoints
+| Method |       Endpoint      |            Description             | Success | Error |
+|--------|---------------------|------------------------------------|---------|-------|
+|  GET   |     `/products`     | List all products (hardcoded)      |   200   |   -   |
+|  GET   |   `/products/<id>`  | Get one product by id (hardcoded)  |   200   |  404  |
+|  POST  |  `/users/register`  | Create a new user                  |   201   |  400  |
+|  GET   | `/users/<user_id>`  | Get a user by UUID                 |   200   |  404  |
+
+Example request body for `POST /users/register`:
+```json
+{
+   "username": "diandra",
+   "email": "dee_andra@example.com",
+   "password": "password123"
+}
+```
+The password is hashed before it is saved, and it is never returned in the response.
+
+### Postman Screenshots
+**GET /products**
+![GET products](screenshots/postman-get-products.png)
+
+**GET /products/1**
+![GET product by id](screenshots/postman-get-product-by-id.png)
+
+**GET /products/99 (not found)**
+![GET product not found](screenshots/postman-get-product-not-found.png)
+
+**POST /users/register**
+![Register user](screenshots/postman-register-user.png)
+
+**GET `/users/<user_id>`**
+![GET user by id](screenshots/postman-get-user-by-id.png)
+
+**GET `/users/<user_id>` (not found)**
+![GET user not found](screenshots/postman-get-user-not-found.png)
 
 ## Design Decision
 - This repository uses UUID as the id for all tables (users, categories, orders, products, order_items) to keep it hard to guess.
