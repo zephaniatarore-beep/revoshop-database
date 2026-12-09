@@ -139,6 +139,13 @@ Sample data from `seed_data.py`: order `RVS-0001` has 3 products, and Tempe Truf
 
 ![relationship tested in flask shell](screenshots/flask-shell-relationship.png)
 
+## Changes from Checkpoint 1
+The original `schema.sql`, `seed.sql`, and `queries.sql` are kept in this repository for reference. In Checkpoint 2, the schema is managed by Flask-Migrate insteac, with these changes:
+- `users.name` was replaced by `username`.
+- `users.password_hash` was added.
+- Every foreign key now has an `ON DELETE` rule
+- `users.role` was added through a separate migration.
+
 ## Design Decision
 - This repository uses UUID as the id for all tables (users, categories, orders, products, order_items) to keep it hard to guess.
 - Stock defaults to 0, so a product added without stock is treated as out of stock instead of falsely available.
