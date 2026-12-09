@@ -122,9 +122,22 @@ The database schema is managed with Flask-Migrate. The migration history:
 | `52ad574f1088` | Create initial tables (users, categories, products, orders, order_items) |
 | `6f70b2f0e92b` | Add `role` column to `users` (default `customer`)                        |
 
-The `role` column was added after users already existed. The existing row were not affected, and every user got the default role `customer`:
+The `role` column was added after users already existed. The existing rows were not affected, and every user got the default role `customer`:
 
 ![role column in pgAdmin](screenshots/pgadmin-users-role-column.png)
+
+## Many-to-Many: Orders and Products
+One order can have many products, and one product can be in many orders. This is modeled with the `order_items` association table (`db.Table()`), which also stores the `quantity` and `price` at purchase.
+
+The `Order` model has a `products` relationship through `order_items`, with a backref `orders` on `Product`:
+- `order.products` returns all products in an order
+- `product.orders` returns all orders that contain a product
+
+Sample data from `seed_data.py`: order `RVS-0001` has 3 products, and Tempe Truffle Chips appears in two orders.
+
+![order_items many-to-many in pgAdmin](screenshots/pgadmin-order-items-many-to-many.png)
+
+![relationship tested in flask shell](screenshots/flask-shell-relationship.png)
 
 ## Design Decision
 - This repository uses UUID as the id for all tables (users, categories, orders, products, order_items) to keep it hard to guess.
@@ -132,3 +145,9 @@ The `role` column was added after users already existed. The existing row were n
 - Status defaults to 'pending', so every new order starts as unpaid until payment is confirmed.
 - CHECK constraints prevent invalid values, such as negative prices, negative stock, or an order item with zero quantity.
 - Each order has a unique `order_code` (e.g. `RVS-0001`), so order items can reference the right order even when one customer places many orders.
+- Passwords are never stored as plain text. They are hashed with Werkzeug's `generate_password_hash` before saving.
+- Foreign keys use `ON DELETE` rules: `order_items → orders` is `CASCADE` (an order's items are deleted with it), while `order_items → products`, `orders → users`, and `products → categories` are `RESTRICT` (a product, user, or a category that is still in use cannot be deleted).
+- `POST /users/register` returns `201 Created`, the standard status code for a newly created resource.
+- The app uses the application factory pattern: `db` and `migrate` are created in `extensions.py` and connected with `db.init_app(app)`, which works the same as `db = SQLAlchemy(app)`.
+- The `products` relationship is `viewonly=True`, because `order_items` also needs `quantity` and `price`. New order items are inserted directly into `order_items`.
+- The database password is stored in `.env`, which is listed in `.gitignore` and never pushed to GitHub.
