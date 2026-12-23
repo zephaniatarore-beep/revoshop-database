@@ -51,6 +51,7 @@ class Product(db.Model):
     price = db.Column(db.Numeric(12, 2), nullable=False)
     stock = db.Column(db.Integer, nullable=False, server_default="0")
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+    category = db.relationship("Category", backref="products")
 
     def to_dict(self):
         return {
