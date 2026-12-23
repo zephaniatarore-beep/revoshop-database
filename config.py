@@ -9,3 +9,7 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SECRET_KEY = os.getenv("SECRET_KEY")
     DEBUG = os.getenv("DEBUG") == "True"
+
+class TestConfig(Config):
+    SQLALCHEMY_DATABASE_URI = os.getenv("TEST_DATABASE_URL")
+    TESTING = True
