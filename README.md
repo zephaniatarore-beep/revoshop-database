@@ -13,8 +13,8 @@ This repository contains the complete RevoShop backend, running locally:
 - **Data validation** on create and update (required fields, `price >= 0`, `stock >= 0`, valid UUIDs, existing category, unique category name, enough stock)
 - **Error handling with `try/except`**: every database write is wrapped, and `db.session.rollback()` cancels the change if something fails
 - **Deletion guards**:
-~ a product cannot be deleted while it is part of an **active order** (`409 Conflict`)
-~ a category cannot be deleted while it still has products (`409 Conflict`)
+  - a product cannot be deleted while it is part of an **active order** (`409 Conflict`)
+  - a category cannot be deleted while it still has products (`409 Conflict`)
 - **Stock management**: placing an order checks the stock and reduces it
 - **Sensitive configuration in `.env`** (database URL, secret key, debug mode), read with `python-dotenv` and `os.getenv()`
 - **Automated tests** for every Category endpoint (happy path and error cases)
