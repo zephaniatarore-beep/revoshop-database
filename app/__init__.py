@@ -27,4 +27,7 @@ def create_app(config_class=Config):
     from app.routes.categories import categories_bp
     app.register_blueprint(categories_bp)
 
+    from app.routes.orders import orders_bp
+    app.register_blueprint(orders_bp)
+
     return app

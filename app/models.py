@@ -87,6 +87,33 @@ class Order(db.Model):
         viewonly=True,
     )
 
+    def to_dict(self, include_items=False):
+        result = {
+            "id": str(self.id),
+            "order_code": self.order_code,
+            "user_id": str(self.user_id),
+            "total": float(self.total),
+            "status": self.status,
+            "ordered_at": self.ordered_at.isoformat() if self.ordered_at else None,
+        }
+
+        if include_items:
+            rows = db.session.execute(
+                db.select(order_items.c.quantity, order_items.c.price, Product)
+                .join(Product, Product.id == order_items.c.product_id)
+                .where(order_items.c.order_id == self.id)
+            ).all()
+            result["items"] = [
+                {
+                    "product": product.to_dict(),
+                    "quantity": quantity,
+                    "price": float(price),
+                    "subtotal": float(price * quantity),
+                }
+                for quantity, price, product in rows
+            ]
+
+        return result
 
 order_items = db.Table(
     "order_items",
