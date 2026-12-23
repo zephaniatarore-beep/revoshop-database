@@ -23,7 +23,14 @@ class Category(db.Model):
     name = db.Column(db.String(100), unique=True, nullable=False)
     description = db.Column(db.Text)
     created_at = db.Column(db.DateTime, server_default=db.func.now())
-
+    
+    def to_dict(self):
+        return {
+            "id": str(self.id),
+            "name": self.name,
+            "description": self.description,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
 
 class Product(db.Model):
     __tablename__ = "products"
@@ -45,6 +52,16 @@ class Product(db.Model):
     stock = db.Column(db.Integer, nullable=False, server_default="0")
     created_at = db.Column(db.DateTime, server_default=db.func.now())
 
+    def to_dict(self):
+        return {
+            "id": str(self.id),
+            "category_id": str(self.category_id),
+            "name": self.name,
+            "description": self.description,
+            "price": float(self.price),
+            "stock": self.stock,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
 
 class Order(db.Model):
     __tablename__ = "orders"
