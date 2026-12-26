@@ -34,6 +34,9 @@ def create_order():
     order_lines = []
     total = 0
     for item in items:
+        if not isinstance(item, dict):
+            return jsonify({"error": "Each item must be an object with product_id and quantity"}), 400
+        
         product_id = parse_uuid(item.get("product_id"))
         product = db.session.get(Product, product_id) if product_id else None
         if product is None:
@@ -41,7 +44,6 @@ def create_order():
 
         quantity = item.get("quantity")
         if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
-
             return jsonify({"error": "quantity must be a whole number > 0"}), 400
 
         if product.stock < quantity:
@@ -50,34 +52,34 @@ def create_order():
         order_lines.append((product, quantity))
         total += product.price * quantity
 
-        try:
-            order = Order(
-                order_code=f"RVS-{uuid.uuid4().hex[:8].upper()}",
-                user_id=user_id,
-                total=total,
-                status="pending",
-            )
-            db.session.add(order)
-            db.session.flush()
+    try:
+        order = Order(
+            order_code=f"RVS-{uuid.uuid4().hex[:8].upper()}",
+            user_id=user_id,
+            total=total,
+            status="pending",
+        )
+        db.session.add(order)
+        db.session.flush()
 
-            for product, quantity in order_lines:
-                db.session.execute(
-                    order_items.insert().values(
-                        id=uuid.uuid4(),
-                        order_id=order.id,
-                        product_id=product.id,
-                        quantity=quantity,
-                        price=product.price,
-                    )
+        for product, quantity in order_lines:
+            db.session.execute(
+                order_items.insert().values(
+                    id=uuid.uuid4(),
+                    order_id=order.id,
+                    product_id=product.id,
+                    quantity=quantity,
+                    price=product.price,
                 )
-                product.stock -= quantity
+            )
+            product.stock -= quantity
 
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
-            return jsonify({"error": "Failed to create order"}), 500
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to create order"}), 500
 
-        return jsonify(order.to_dict(include_items=True)), 201
+    return jsonify(order.to_dict(include_items=True)), 201
 
 
 @orders_bp.route("/orders", methods=["GET"])

@@ -236,8 +236,14 @@ A full product CRUD cycle, tested locally:
 **GET /categories/&lt;id&gt;** (with its products)
 ![Category with products](screenshots/postman-get-category-with-products.png)
  
-**POST /orders**
+**GET /products** (stock before the order: Fleece Pashmina 30, Tempe Truffle Chips 85)
+![Stock before order](screenshots/postman-stock-before.png)
+
+**POST /orders** (2 products: Fleece Pashmina × 2, Tempe Truffle Chips × 1, total 510,500)
 ![Create order](screenshots/postman-create-order.png)
+
+**GET /products** (stock after the order: Fleece Pashmina 28, Tempe Truffle Chips 84)
+![Stock after order](screenshots/postman-stock-after.png)
  
 **POST /auth/login**
 ![Login](screenshots/postman-login.png)
